@@ -68,3 +68,7 @@ Set the `TWILIO_*` variables and `PUBLIC_URL` (see `.env.example`), then point t
 ## Browser
 
 `BROWSER=msedge` (default), `chromium` (Docker), `chrome` or `firefox`. Set `CDP_URL` to use a hosted cloud browser instead.
+
+## Demo film
+
+`film/` holds the source of the 2 min 55 s demo video, a paper pop-up book telling Ramesh's call. The paper laptop screens show real screen recordings of this prototype. The film is code (three.js + Canvas2D), rendered with the Lemo-Opuscar toolchain: `sh film/build.sh`. See `film/TREATMENT.md` and `film/CREDITS`.

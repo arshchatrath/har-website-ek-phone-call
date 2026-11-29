@@ -1,0 +1,99 @@
+1
+00:00:07,200 --> 00:00:12,901
+This is Ramesh. He grows wheat and lentils, in a small village in Bihar.
+
+2
+00:00:13,000 --> 00:00:18,801
+He has a keypad phone. No internet. And small print is hard for him to read.
+
+3
+00:00:18,900 --> 00:00:25,975
+But the answers he needs live on websites. Has my farm money come? Is my train seat confirmed?
+
+4
+00:00:26,100 --> 00:00:32,000
+Today, that means a bus to the cyber cafe, twelve kilometres away, and a fee.
+
+5
+00:00:35,000 --> 00:00:39,753
+Now, Ramesh gives one missed call. It costs him nothing.
+
+6
+00:00:39,750 --> 00:00:43,903
+And a few seconds later… the phone rings back.
+
+7
+00:00:47,600 --> 00:00:58,919
+Hello! You can check your PM-Kisan instalment or a train PNR. What would you like to check?
+
+8
+00:00:58,800 --> 00:01:01,753
+Has my instalment come?
+
+9
+00:01:01,850 --> 00:01:07,803
+He just talks. Hindi, Bhojpuri, a little English. Whatever comes naturally.
+
+10
+00:01:07,750 --> 00:01:13,913
+Say your ten-digit number one digit at a time, or type it on the keypad.
+
+11
+00:01:13,300 --> 00:01:18,160
+"One, one, one, one…" in Hindi and English, mixed
+
+12
+00:01:18,000 --> 00:01:22,220
+Digits in any mix. Or he taps them on the keypad.
+
+13
+00:01:22,150 --> 00:01:29,769
+The last four digits are 1 1 1 1. Is that right? Say yes or no.
+
+14
+00:01:29,300 --> 00:01:31,320
+Right.
+
+15
+00:01:31,350 --> 00:01:34,856
+Okay, I'm checking the status.
+
+16
+00:01:36,400 --> 00:01:45,783
+Now the agent opens the website in a cloud browser. It types the number, clicks the button, and reads the answer right off the page.
+
+17
+00:01:45,900 --> 00:01:51,453
+It never guesses. If the page doesn't say it, the agent doesn't either.
+
+18
+00:01:54,000 --> 00:02:01,508
+Your PM-Kisan instalment of 2,000 rupees was credited on 24 November.
+
+19
+00:02:01,600 --> 00:02:06,867
+Shall I repeat that, or send an SMS to your number?
+
+20
+00:02:06,700 --> 00:02:09,599
+Yes, send the SMS.
+
+21
+00:02:09,400 --> 00:02:13,753
+And the text message comes only after he says yes.
+
+22
+00:02:16,200 --> 00:02:19,620
+Train tickets work the same way.
+
+23
+00:02:19,500 --> 00:02:25,003
+Your ticket is on the waiting list. Your number is 12.
+
+24
+00:02:27,000 --> 00:02:32,876
+New website? An operator simply says the steps out loud, with Wispr Flow.
+
+25
+00:02:32,900 --> 00:02:40,549
+Open. Type. Click. Read. Tested on the real site, saved as a skill, and the very next call can use it.

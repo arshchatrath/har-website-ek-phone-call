@@ -1,0 +1,18 @@
+Ramesh Ki Kist: demo film for "Har Website, Bas Ek Phone Call Door"
+All records shown are fictional demo data.
+
+Picture
+- Engine files in engine/ (book.js, paper.js, cutmesh.js, lib.js, post.js): Lemo-Opuscar "Paper Pop-up Book" style,
+  https://github.com/lemomo-ai/lemo-opuscar, MIT License (engine/LICENSE). book.js cover text changed.
+- three.js r170, MIT License.
+- Room HDRI "Lythwood Lounge", walnut veneer texture, desk lamp model: Poly Haven, CC0 1.0 (https://polyhaven.com).
+- Fonts: Fredoka, Lilita One, IM Fell English, SIL Open Font License 1.1 (Google Fonts).
+- App footage: screen recordings of this project's own prototype (fictional data).
+
+Sound
+- English narration: Kokoro TTS (kokoro-v1.0, Apache-2.0), voice bm_george.
+- Hindi dialogue: Microsoft Edge neural voices hi-IN-SwaraNeural and hi-IN-MadhurNeural via edge-tts (online service;
+  check Microsoft's terms before commercial use).
+- Score: original, written for this film. Samples: marimba, glockenspiel, shaker, claps, woodblock from the
+  Versilian Community Sample Library (VCSL), CC0 1.0. Plucked bass, kalimba and music box: physically modelled (Lemo-Opuscar core/audio/pluck.py).
+- Sound effects: synthesized in mix.py.
