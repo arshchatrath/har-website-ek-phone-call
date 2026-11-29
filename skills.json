@@ -1,0 +1,24 @@
+[
+  {
+    "name": "PM-Kisan kist status",
+    "service": "kisan",
+    "steps": [
+      { "action": "open", "target": "Beneficiary Status", "value": "" },
+      { "action": "type", "target": "Registration Number", "value": "{id}" },
+      { "action": "click", "target": "Get Data", "value": "" },
+      { "action": "read", "target": "Payment Status", "value": "" }
+    ],
+    "savedAt": "2026-11-29T00:00:00.000Z"
+  },
+  {
+    "name": "PNR status",
+    "service": "pnr",
+    "steps": [
+      { "action": "open", "target": "PNR Status", "value": "" },
+      { "action": "type", "target": "PNR Number", "value": "{id}" },
+      { "action": "click", "target": "Get Status", "value": "" },
+      { "action": "read", "target": "Booking Status", "value": "" }
+    ],
+    "savedAt": "2026-11-29T00:00:00.000Z"
+  }
+]

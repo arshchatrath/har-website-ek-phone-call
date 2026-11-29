@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ek Phone Call Door</title>
+<meta name="description" content="Check PM-Kisan kist or train PNR status by talking. A demo of the phone agent that reads websites for callers.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="/app.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%93%9E%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+<header class="top">
+  <h1>Har Website, Bas Ek Phone Call Door</h1>
+  <nav><a href="/">Demo call</a><a href="/operator">Operator</a><a href="/demo/" target="_blank">Demo website</a></nav>
+</header>
+<main class="grid">
+  <section class="panel" aria-labelledby="call-h">
+    <h2 id="call-h">Phone call</h2>
+    <p class="muted" id="phone-line">Loading…</p>
+    <button class="call-btn" id="call">📞 Try a demo call</button>
+    <p class="status" id="status" role="status" aria-live="polite"></p>
+    <ol class="transcript" id="transcript" aria-label="Live transcript" aria-live="polite"></ol>
+    <p class="interim" id="interim"></p>
+    <form class="say-form" id="say-form">
+      <label for="say">Ya likh kar boliye</label>
+      <input id="say" placeholder="Bolne ki jagah yahan likhiye (e.g. ek do three four)" autocomplete="off" disabled>
+      <button id="say-btn" disabled>Bhejo</button>
+    </form>
+    <div class="keypad" id="keypad" aria-label="Phone keypad"></div>
+    <div class="keybuf" id="keybuf" aria-live="polite"></div>
+    <div class="sms" id="sms" hidden><small class="muted">SMS (simulated) to demo phone</small><div id="sms-body"></div></div>
+  </section>
+  <section class="panel" aria-labelledby="br-h">
+    <h2 id="br-h">Agent's cloud browser</h2>
+    <div class="browser">
+      <div class="bar" id="url">about:blank</div>
+      <img id="shot" alt="Live view of the website the agent is operating" hidden><p class="placeholder" id="shot-empty">Call ke dauraan agent ka browser yahan dikhega: website khulegi, number bhara jayega, result padha jayega.</p>
+    </div>
+    <ol class="log" id="log" aria-label="Agent steps"></ol>
+  </section>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let es, callId, rec, active = false, expect = 1, listening = false;
+let silenceTimer, keyBuf = '', keyTimer, speechBuf = '', speechTimer;
+let queue = [], speaking = false, lastSpoken = '', spokeAt = 0, voice;
+
+const pickVoice = () => { voice = speechSynthesis.getVoices().find(v => v.lang === 'hi-IN') || speechSynthesis.getVoices().find(v => v.lang.startsWith('hi')); };
+speechSynthesis.onvoiceschanged = pickVoice; pickVoice();
+
+fetch('/api/settings').then(r => r.json()).then(s => {
+  $('#phone-line').textContent = s.telephony
+    ? `Phone line live: give a missed call to ${s.number}, we call back within 30 seconds. Or try it here in the browser.`
+    : 'Phone line not configured (set TWILIO_* in .env). The browser demo runs the identical conversation.';
+});
+
+function status(t) { $('#status').textContent = t; }
+function line(who, text) {
+  const li = document.createElement('li');
+  li.className = who;
+  li.innerHTML = `<small>${who === 'agent' ? 'Agent' : 'Caller'}</small>`;
+  li.append(text);
+  $('#transcript').append(li);
+  li.scrollIntoView({ block: 'nearest' });
+}
+function log(t) { const li = document.createElement('li'); li.textContent = t; $('#log').append(li); li.scrollIntoView({ block: 'nearest' }); }
+
+// ---- speaking: slow Hindi, one sentence at a time ----
+function speak(hi) {
+  lastSpoken = hi;
+  queue.push(...hi.split(/(?<=[।?.])\s*/).filter(Boolean));
+  pump();
+}
+function pump() {
+  if (speaking) return;
+  if (!queue.length) { spokeAt = Date.now(); armSilence(); if (!active) finish(); return; }
+  const u = new SpeechSynthesisUtterance(queue.shift());
+  u.lang = 'hi-IN'; if (voice) u.voice = voice; u.rate = 0.85;
+  u.onend = u.onerror = () => { speaking = false; setTimeout(pump, 300); };
+  speaking = true;
+  speechSynthesis.speak(u);
+}
+function bargeIn() {
+  if (!speaking && !queue.length) return;
+  queue = []; speechSynthesis.cancel(); speaking = false;
+  log('Caller beech mein bola: agent chup ho gaya, sun raha hai');
+}
+const words = s => s.toLowerCase().replace(/[^\p{L}\p{M}\p{N}\s]/gu, ' ').split(/\s+/).filter(Boolean);
+function isEcho(t) {   // the mic hearing our own speaker
+  if (!speaking && !queue.length && Date.now() - spokeAt > 800) return false;
+  const said = new Set(words(lastSpoken)), w = words(t);
+  return w.length > 0 && w.filter(x => said.has(x)).length / w.length >= 0.6;
+}
+
+// ---- listening ----
+function armSilence() {
+  clearTimeout(silenceTimer);
+  if (!active || !listening || speaking || queue.length) return;
+  silenceTimer = setTimeout(() => send({ silence: true }), 6000);
+}
+function send(input) {
+  if (!active || !callId) return;
+  clearTimeout(silenceTimer); listening = false;
+  fetch('/api/call/input?id=' + callId, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(input) });
+}
+function startRec() {
+  rec = new SR();
+  rec.lang = 'hi-IN'; rec.continuous = true; rec.interimResults = true;
+  rec.onresult = ev => {
+    for (let i = ev.resultIndex; i < ev.results.length; i++) {
+      const r = ev.results[i], t = r[0].transcript.trim();
+      if (!t || isEcho(t)) continue;
+      clearTimeout(silenceTimer);
+      bargeIn();
+      if (r.isFinal) {
+        speechBuf += ' ' + t; $('#interim').textContent = '';
+        clearTimeout(speechTimer);
+        speechTimer = setTimeout(() => { const s = speechBuf.trim(); speechBuf = ''; if (s) send({ speech: s }); }, 1200);
+      } else $('#interim').textContent = t + ' …';
+    }
+  };
+  rec.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') status('Mic ki permission nahi mili. Keypad ya text box use kijiye.'); };
+  rec.onend = () => { if (active) try { rec.start(); } catch {} };
+  try { rec.start(); } catch {}
+}
+
+// ---- keypad ----
+for (const k of '123456789*0#') {
+  const b = document.createElement('button');
+  b.type = 'button'; b.textContent = k; b.disabled = true; b.setAttribute('aria-label', 'Key ' + k);
+  b.onclick = () => press(k);
+  $('#keypad').append(b);
+}
+function press(k) {
+  if (!active) return;
+  clearTimeout(silenceTimer); clearTimeout(keyTimer); bargeIn();
+  if (expect === 1) { if (/\d/.test(k)) send({ dtmf: k }); return; }
+  if (/\d/.test(k)) keyBuf += k;
+  $('#keybuf').textContent = keyBuf;
+  if (k === '#' || keyBuf.length >= expect) flushKeys();
+  else keyTimer = setTimeout(flushKeys, 3000);
+}
+function flushKeys() { clearTimeout(keyTimer); if (keyBuf) send({ dtmf: keyBuf }); keyBuf = ''; setTimeout(() => { $('#keybuf').textContent = ''; }, 600); }
+document.addEventListener('keydown', e => { if (active && e.target.tagName !== 'INPUT' && /^[\d*#]$/.test(e.key)) press(e.key); });
+
+$('#say-form').onsubmit = e => {
+  e.preventDefault();
+  const t = $('#say').value.trim();
+  if (!t) return;
+  bargeIn(); send({ speech: t }); $('#say').value = '';
+};
+
+// ---- call lifecycle ----
+function setActive(on) {
+  active = on;
+  document.querySelectorAll('#keypad button, #say, #say-btn').forEach(b => { b.disabled = !on; });
+  $('#call').textContent = on ? '⏹ Call kaatein' : '📞 Try a demo call';
+  $('#call').classList.toggle('danger', on);
+}
+function finish() { es?.close(); try { rec?.stop(); } catch {} status('Call khatam.'); }
+$('#call').onclick = () => {
+  if (active) { setActive(false); queue = []; speechSynthesis.cancel(); finish(); return; }
+  $('#transcript').innerHTML = ''; $('#log').innerHTML = ''; $('#sms').hidden = true;
+  setActive(true);
+  status(SR ? 'Call chalu hai. Boliye, ya keypad dabaiye.' : 'Is browser mein mic se pehchaan nahi hai. Text box aur keypad use kijiye.');
+  if (!voice) log('Note: Hindi voice nahi mili, browser ki default awaaz bolegi.');
+  es = new EventSource('/api/call/events');
+  es.onmessage = m => {
+    const e = JSON.parse(m.data);
+    if (e.type === 'hello') callId = e.id;
+    else if (e.type === 'say') { line('agent', e.text); speak(e.hi); }
+    else if (e.type === 'heard') line('caller', e.text);
+    else if (e.type === 'listen') { listening = e.listen; expect = e.expect || 1; armSilence(); }
+    else if (e.type === 'log') log(e.text);
+    else if (e.type === 'shot') { $("#shot").src = e.img; $("#shot").hidden = false; $("#shot-empty").hidden = true; $("#url").textContent = e.url; }
+    else if (e.type === 'sms') { $('#sms-body').textContent = e.body; $('#sms').hidden = false; }
+    else if (e.type === 'end') { setActive(false); if (!speaking && !queue.length) finish(); }
+  };
+  es.onerror = () => { if (active) { setActive(false); finish(); status('Server se connection toot gaya.'); } };
+  if (SR) startRec();
+};
+</script>
+</body>
+</html>

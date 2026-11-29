@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Operator Skill Builder</title>
+<meta name="description" content="Dictate a website walkthrough, turn it into steps, test it and save it as a skill the phone agent uses.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="/app.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%93%9E%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+<header class="top">
+  <h1>Operator: teach the agent a website</h1>
+  <nav><a href="/">Demo call</a><a href="/operator">Operator</a><a href="/demo/" target="_blank">Demo website</a></nav>
+</header>
+<main class="grid">
+  <div class="stack">
+    <section class="panel" aria-labelledby="d-h">
+      <h2 id="d-h">1. Dictate the walkthrough</h2>
+      <label for="dict">Click in the box and dictate with Wispr Flow (or type)</label>
+      <textarea id="dict" rows="4" autofocus>Beneficiary Status kholo, registration number daalo, Get Data dabao, aur payment status padho.</textarea>
+      <div class="row"><button id="parse">Convert to steps</button></div>
+    </section>
+    <section class="panel" aria-labelledby="s-h">
+      <h2 id="s-h">2. Edit the steps</h2>
+      <p class="muted">Actions: open (a link or URL), type (a field label; <code>{id}</code> = caller's number), click (a button), read (the result box).</p>
+      <table class="op-table">
+        <thead><tr><th>#</th><th>Action</th><th>Target</th><th>Value</th><th>Test</th><th></th></tr></thead>
+        <tbody id="steps"></tbody>
+      </table>
+      <div class="row"><button class="ghost" id="add">+ Add step</button></div>
+    </section>
+    <section class="panel" aria-labelledby="t-h">
+      <h2 id="t-h">3. Test on the demo site</h2>
+      <div class="row">
+        <div><label for="sample">Sample ID</label><input id="sample" value="1111111111" inputmode="numeric" maxlength="10"></div>
+        <button id="test">Run test</button>
+      </div>
+      <div id="test-out" role="status" aria-live="polite"></div>
+    </section>
+    <section class="panel" aria-labelledby="v-h">
+      <h2 id="v-h">4. Save as a skill</h2>
+      <div class="row">
+        <div><label for="name">Skill name</label><input id="name" value="PM-Kisan kist status v2"></div>
+        <div><label for="service">Used when caller asks for</label>
+          <select id="service"><option value="kisan">PM-Kisan kist</option><option value="pnr">Train PNR</option></select></div>
+        <button id="save">Save skill</button>
+      </div>
+      <p id="save-out" role="status" aria-live="polite"></p>
+    </section>
+  </div>
+  <div class="stack">
+    <section class="panel" aria-labelledby="b-h">
+      <h2 id="b-h">Test browser view</h2>
+      <div class="browser"><div class="bar" id="url">Run a test to see the page</div>
+        <img id="shot" alt="Screenshot of the demo website after the last test step" src="data:image/gif;base64,R0lGODlhAQABAAAAACw="></div>
+    </section>
+    <section class="panel" aria-labelledby="k-h">
+      <h2 id="k-h">Saved skills</h2>
+      <p class="muted">Calls use the newest skill for each service, from the next lookup on.</p>
+      <ul id="skills"></ul>
+    </section>
+    <section class="panel" aria-labelledby="w-h">
+      <h2 id="w-h">Demo website speed</h2>
+      <div class="row">
+        <div><label for="delay">Response delay (ms). Try 8000 for "Ek pal rukiyega", 25000 for the retry offer.</label><input id="delay" type="number" min="0" max="60000" step="500"></div>
+        <button class="ghost" id="delay-set">Apply</button>
+      </div>
+    </section>
+  </div>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+let steps = [];
+const post = (url, body) => fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).then(r => r.json());
+
+function render(results = []) {
+  const tb = $('#steps');
+  tb.innerHTML = '';
+  steps.forEach((s, i) => {
+    const r = results[i];
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${i + 1}</td>
+      <td><select aria-label="Action for step ${i + 1}">${['', 'open', 'type', 'click', 'read'].map(a => `<option ${a === s.action ? 'selected' : ''} value="${a}">${a || '— choose —'}</option>`).join('')}</select></td>
+      <td><input aria-label="Target for step ${i + 1}"></td>
+      <td><input aria-label="Value for step ${i + 1}"></td>
+      <td class="st"></td>
+      <td><button class="ghost" aria-label="Delete step ${i + 1}">✕</button></td>`;
+    const [sel, tgt, val] = tr.querySelectorAll('select, input');
+    tgt.value = s.target; val.value = s.value;
+    sel.onchange = () => { s.action = sel.value; };
+    tgt.oninput = () => { s.target = tgt.value; };
+    val.oninput = () => { s.value = val.value; };
+    tr.querySelector('button').onclick = () => { steps.splice(i, 1); render(); };
+    const st = tr.querySelector('.st');
+    if (r) { st.className = 'st ' + (r.ok ? 'pass' : 'fail'); st.textContent = r.ok ? '✓ pass' + (r.detail ? ': ' + r.detail : '') : '✗ ' + r.error; }
+    else if (results.length) st.textContent = '— not run';
+    tb.append(tr);
+  });
+}
+
+$('#parse').onclick = async () => { steps = (await post('/api/parse', { text: $('#dict').value })).steps; render(); };
+$('#add').onclick = () => { steps.push({ action: '', target: '', value: '' }); render(); };
+$('#test').onclick = async () => {
+  const b = $('#test'); b.disabled = true; b.textContent = 'Testing…';
+  $('#test-out').textContent = '';
+  try {
+    const r = await post('/api/test', { steps, id: $('#sample').value });
+    if (r.error && !r.results) { $('#test-out').innerHTML = `<p class="fail">${r.error}</p>`; return; }
+    render(r.results);
+    if (r.shot) $('#shot').src = r.shot;
+    $('#url').textContent = 'Sample ID ' + $('#sample').value;
+    const out = document.createElement('div');
+    out.className = 'result';
+    out.textContent = r.ok ? `All steps passed. Page says: "${r.text}". Agent would say: "${r.spoken}"` : `Failed — ${r.error}. Fix the step and test again.`;
+    $('#test-out').append(out);
+  } finally { b.disabled = false; b.textContent = 'Run test'; }
+};
+$('#save').onclick = async () => {
+  const r = await post('/api/skills', { name: $('#name').value, service: $('#service').value, steps });
+  $('#save-out').className = r.ok ? 'pass' : 'fail';
+  $('#save-out').textContent = r.ok ? 'Saved. The next call uses this skill.' : r.error;
+  loadSkills();
+};
+async function loadSkills() {
+  const { skills, active } = await fetch('/api/skills').then(r => r.json());
+  $('#skills').innerHTML = '';
+  for (const s of skills.slice().reverse()) {
+    const li = document.createElement('li');
+    li.textContent = `${s.name} (${s.service}, ${s.steps.length} steps)${active[s.service] === s.name ? ' — active' : ''} `;
+    const edit = document.createElement('button');
+    edit.className = 'ghost'; edit.textContent = 'Load';
+    edit.onclick = () => { steps = structuredClone(s.steps); $('#name').value = s.name; $('#service').value = s.service; render(); };
+    li.append(edit);
+    $('#skills').append(li);
+  }
+}
+fetch('/api/settings').then(r => r.json()).then(s => { $('#delay').value = s.siteDelayMs; });
+$('#delay-set').onclick = () => post('/api/settings', { siteDelayMs: Number($('#delay').value) });
+loadSkills();
+$('#parse').click();
+</script>
+</body>
+</html>

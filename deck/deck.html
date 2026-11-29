@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pitch Deck</title>
+<style>
+  @page { size: 1280px 720px; margin: 0; }
+  :root { --bg: #f5f2ea; --ink: #1c2620; --muted: #4e5850; --accent: #1f6b43; --soft: #e2efe6; --warm: #fff1d6; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; color: var(--ink); }
+  .s { width: 1280px; height: 720px; padding: 64px 80px; background: var(--bg); page-break-after: always; display: flex; flex-direction: column; position: relative; overflow: hidden; }
+  .s:last-child { page-break-after: auto; }
+  .kick { font-size: 18px; font-weight: 700; color: var(--accent); letter-spacing: .08em; text-transform: uppercase; margin: 0 0 12px; }
+  h1 { font-size: 60px; line-height: 1.05; margin: 0 0 20px; }
+  h2 { font-size: 40px; line-height: 1.15; margin: 0 0 28px; max-width: 1050px; }
+  p, li { font-size: 22px; line-height: 1.45; }
+  ul { margin: 0; padding-left: 26px; }
+  li + li { margin-top: 10px; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+  .box { background: #fffdf8; border: 1px solid #d9d3c4; border-radius: 12px; padding: 22px 26px; }
+  .box h3 { margin: 0 0 10px; font-size: 22px; color: var(--accent); }
+  .box p, .box li { font-size: 19px; }
+  .call { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 24px; }
+  .a, .c { padding: 10px 14px; border-radius: 12px; font-size: 18px; }
+  .a { background: var(--soft); } .c { background: var(--warm); }
+  .foot { position: absolute; bottom: 28px; left: 80px; right: 80px; font-size: 14px; color: var(--muted); display: flex; justify-content: space-between; }
+  table { border-collapse: collapse; width: 100%; }
+  td, th { text-align: left; font-size: 18px; padding: 9px 12px; border-bottom: 1px solid #d9d3c4; vertical-align: top; }
+  th { color: var(--muted); font-size: 15px; text-transform: uppercase; letter-spacing: .05em; }
+  .dense { padding-top: 48px; } .dense h2 { font-size: 32px; margin-bottom: 18px; } .dense p, .dense li, .dense .box li { font-size: 17px; } .dense li + li { margin-top: 6px; } .dense .a, .dense .c { font-size: 16px; padding: 8px 12px; } .dense td { font-size: 16px; padding: 7px 10px; }
+  .title { background: var(--accent); color: #fff; justify-content: center; }
+  .title .kick { color: #cfe8d8; } .title p { font-size: 26px; max-width: 980px; color: #e8f3ec; }
+</style>
+</head>
+<body>
+
+<section class="s title">
+  <p class="kick">Pitch deck · prototype</p>
+  <h1>Har Website, Bas Ek Phone Call Door</h1>
+  <p>Any online service, checked by talking on an ordinary phone call. Give a missed call and the agent calls back. It opens the website in a cloud browser, reads the result and speaks it in simple, slow Hindi.</p>
+</section>
+
+<section class="s">
+  <p class="kick">Problem</p>
+  <h2>Government and travel services moved online. Many of the people who need them did not.</h2>
+  <div class="cols">
+    <ul>
+      <li>Ramesh, a farmer in Bihar, has a keypad phone, no mobile data and limited reading. He speaks Hindi with a Bhojpuri accent.</li>
+      <li>To ask "hamaar kist aail ba?" (has my PM-Kisan instalment come?) he travels to a cyber cafe or a Common Service Centre, pays a fee and waits.</li>
+      <li>The same is true for a train PNR, a ration card, a pension or an electricity bill: the answer is one line on a website he cannot open.</li>
+    </ul>
+    <ul>
+      <li>Existing IVRs are menu trees built per department. They are slow to build, English-first, and they break when the caller talks naturally.</li>
+      <li>Apps and chatbots assume a smartphone, data and literacy.</li>
+      <li>What he can do is make a phone call and talk.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="s dense">
+  <p class="kick">Solution</p>
+  <h2>A voice agent that uses the website for the caller, so no department has to build anything.</h2>
+  <div class="call">
+    <div class="c">Caller gives a missed call (free)</div><div class="a">Agent calls back within 30 seconds</div>
+    <div class="a">"Bataiye, kya check karna hai?"</div><div class="c">"Hamaar kist aail ba ki na?" → PM-Kisan</div>
+    <div class="a">"Apna das digit ka number boliye, ya keypad se daaliye."</div><div class="c">"ek ek one one …" (Hindi + English digits, double/triple, keypad)</div>
+    <div class="a">"Aakhri chaar number 1 1 1 1. Sahi hai?"</div><div class="c">"theek ba" / keypad 1</div>
+    <div class="a">Agent opens the website, types the number, clicks the button, reads the page</div><div class="a">"Aapki PM-Kisan kist, do hazaar rupaye, 24 November ko jama ho gayi thi."</div>
+    <div class="a">"Dobara sunaun, ya SMS bhej doon?"</div><div class="c">"haan" → SMS sent only after a yes</div>
+  </div>
+  <p style="margin-top:22px">The answer always comes from the page text, never from a database or a guess. If a field is missing, the agent says it did not get a clear answer.</p>
+</section>
+
+<section class="s dense">
+  <p class="kick">What the prototype does today</p>
+  <h2>A working build: phone line, browser demo, cloud browser and an operator skill builder.</h2>
+  <div class="cols">
+    <div class="box"><h3>For the caller</h3><ul>
+      <li>Phone: missed call → callback (Twilio, when configured). Browser demo: the same conversation through the mic and speaker with an on-screen keypad.</li>
+      <li>Understands Hindi, Hinglish and common Bhojpuri ("naikhe", "theek ba", "aail ba").</li>
+      <li>Speaks one short sentence at a time, slowly. Works without looking at a screen.</li>
+      <li>Recovers at each step: unclear speech, wrong digit count, one unclear group of digits, silence, out-of-scope requests, "bas", slow website (retry offer at 20 s), keypad fallback.</li>
+    </ul></div>
+    <div class="box"><h3>For the operator</h3><ul>
+      <li>Dictate a walkthrough with Wispr Flow: "Beneficiary Status kholo, registration number daalo, Get Data dabao, aur payment status padho."</li>
+      <li>It becomes editable steps (open, type, click, read). Test them on the site with a sample ID, see each step pass or fail, fix it and save it as a skill.</li>
+      <li>The next call uses the new skill.</li>
+      <li>59 automated end-to-end checks with a real browser: all 6 demo IDs by voice and keypad, "ek do three four" = 1234, and a newly saved skill used on a call.</li>
+    </ul></div>
+  </div>
+</section>
+
+<section class="s">
+  <p class="kick">Who it is for</p>
+  <h2>People who have a phone but not the internet, starting with farmers and rail passengers in the Hindi belt.</h2>
+  <table>
+    <tr><th>Group</th><th>Approximate size (public reports)</th><th>What they check</th></tr>
+    <tr><td>PM-Kisan beneficiaries</td><td>About 9–10 crore farmer families receive instalments</td><td>Instalment paid or pending, why it is held</td></tr>
+    <tr><td>Feature-phone users in India</td><td>Around 25 crore people still use keypad phones</td><td>Any status they cannot open online</td></tr>
+    <tr><td>Train passengers</td><td>Crores of journeys a day on Indian Railways, many on waiting-list tickets</td><td>PNR: confirmed, coach, berth, waiting number</td></tr>
+    <tr><td>Their families and helpers</td><td>Children in cities, CSC operators, ASHA and anganwadi workers</td><td>Same checks, faster than a visit</td></tr>
+  </table>
+  <p style="margin-top:20px">First target: Hindi- and Bhojpuri-speaking districts of Bihar and eastern Uttar Pradesh, where the PM-Kisan and PNR questions are frequent and data access is weakest.</p>
+</section>
+
+<section class="s">
+  <p class="kick">How it grows</p>
+  <h2>Each new service is a skill an operator dictates in minutes, not a new IVR project.</h2>
+  <div class="cols">
+    <ul>
+      <li>The call flow, language understanding and recovery are shared by every service.</li>
+      <li>A service needs only a skill: open, type, click, read. An operator dictates it, tests it on the live site and saves it.</li>
+      <li>When a website changes, the operator sees the failing step in the test run and fixes that one step.</li>
+    </ul>
+    <ul>
+      <li>Next skills: ration card status, old-age pension, electricity bill amount, LPG subsidy, scholarship status, exam results.</li>
+      <li>Next languages: Maithili, Magahi, Awadhi phrases on the same pattern; then Bengali and Odia.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="s dense">
+  <p class="kick">What it depends on</p>
+  <h2>Few paid services, each with a fallback, and no AI model needed to answer a call.</h2>
+  <table>
+    <tr><th>Dependency</th><th>Used for</th><th>If it gets costly or stops working</th></tr>
+    <tr><td>Telephony (Twilio in the prototype)</td><td>Missed call, callback, speech gather, SMS</td><td>Same webhooks fit Indian providers (Exotel, Plivo, Ozonetel) with local numbers and lower per-minute rates. Calls are short (about 60–90 s).</td></tr>
+    <tr><td>Speech recognition and voice (hi-IN)</td><td>Hearing the caller, speaking Hindi</td><td>Keypad works on every step, so a call completes even with no speech engine. Can switch to Bhashini (Government of India) or open models such as IndicConformer and AI4Bharat TTS.</td></tr>
+    <tr><td>Browser automation (Playwright)</td><td>Operating the website</td><td>Open source and self-hosted (Chromium, Edge or Firefox). A hosted cloud browser is optional (CDP_URL).</td></tr>
+    <tr><td>The target websites</td><td>The answer itself</td><td>Slow site: "Ek pal rukiyega" at 5 s, one retry at 20 s. Changed site: the operator's test shows the broken step. The agent never invents a result.</td></tr>
+    <tr><td>AI models</td><td>None in the call path today</td><td>Rule-based language understanding keeps cost and latency low. An LLM can be added later for harder phrasing, with the rules as a fallback.</td></tr>
+  </table>
+</section>
+
+<section class="s">
+  <p class="kick">Launch plan</p>
+  <h2>Reach the first users where they already go for help, then let one missed-call number spread.</h2>
+  <div class="cols">
+    <div class="box"><h3>First 1,000 callers (one district)</h3><ul>
+      <li>Pilot in one Bihar district with farmer producer organisations, Krishi Vigyan Kendras and CSC operators.</li>
+      <li>The number painted on walls, printed on fertiliser receipts and announced at village meetings: "PM-Kisan ki kist jaanne ke liye missed call dijiye."</li>
+      <li>Measure: calls completed, result correct, keypad fallback rate, repeat callers.</li>
+    </ul></div>
+    <div class="box"><h3>Grow</h3><ul>
+      <li>Word of mouth: the SMS after each call carries the number.</li>
+      <li>Add skills that the pilot callers ask for most ("bijli bill", ration, pension).</li>
+      <li>Funding: state departments and CSR budgets per completed call, and Railways or banks for their own services.</li>
+      <li>Then new states and dialects using the same operator flow.</li>
+    </ul></div>
+  </div>
+</section>
+
+<section class="s">
+  <p class="kick">Next, for the finale</p>
+  <h2>From prototype to a pilot line.</h2>
+  <ul>
+    <li>Indian phone number with an Indian telephony provider, tested on real 2G keypad phones and noisy outdoor calls.</li>
+    <li>Recordings from Bhojpuri-speaking callers to tune the digit and yes/no words.</li>
+    <li>Skills for the real public portals (with permission where needed), plus a monitor that runs each skill daily and alerts the operator when a step fails.</li>
+    <li>Caller privacy: IDs are kept only for the length of the call, and SMS goes only to the calling number after a yes.</li>
+  </ul>
+  <p style="margin-top:24px">All data in this prototype is fictional. The demo website is clearly marked and is not a government website.</p>
+</section>
+
+</body>
+</html>
