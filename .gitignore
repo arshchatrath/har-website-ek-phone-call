@@ -12,3 +12,4 @@ film/app/call/
 film/app/operator/
 film/*.mp4
 film/voices/*/.cache/
+deck/build/
