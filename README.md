@@ -85,7 +85,6 @@ If something goes wrong, the agent helps: it asks again in simpler words, asks o
 | `public/` | The call page, the operator page and the demo website |
 | `test.js` | 59 end-to-end checks |
 | `deck/` | Pitch deck (PowerPoint and PDF) |
-| `film/` | Source code of the demo video |
 
 ## What it depends on
 
@@ -103,7 +102,3 @@ Copy `.env.example` to `.env` only if you want the real phone line. Without it, 
 - `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_NUMBER`, `PUBLIC_URL`: the phone line. The caller gives a missed call (free) and the agent calls back.
 - `BROWSER`: `chromium` (Docker), `msedge`, `chrome` or `firefox`.
 - `CDP_URL`: use a hosted cloud browser instead of a local one.
-
-## Demo film
-
-`film/` is the code for the demo video: a paper pop-up story of Ramesh's call, plus a full-screen recording of the real website in use. Build it with `sh film/build.sh`. Credits are in `film/CREDITS`.

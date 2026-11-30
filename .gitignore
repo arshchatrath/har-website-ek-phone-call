@@ -5,11 +5,6 @@ shots/
 *.log
 *.stackdump
 
-# film build outputs (rebuild with film/build.sh)
-film/out/
-film/stills/
-film/app/call/
-film/app/operator/
-film/*.mp4
-film/voices/*/.cache/
+# demo video source (kept locally, not part of the app)
+film/
 deck/build/
