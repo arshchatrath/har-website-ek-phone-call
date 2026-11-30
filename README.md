@@ -6,7 +6,7 @@ Ramesh is a farmer in Bihar. He has a keypad phone, no mobile data, and can't re
 
 With this app, he just calls. The agent opens the website in a cloud browser, types his number, clicks the button, reads the answer on the page, and tells him in simple, slow Hindi. If he wants, it sends the answer by SMS.
 
-- **Live link:** https://ek-phone-call.onrender.com (free hosting: if nobody has used it for 15 minutes, the first visit takes about a minute to load)
+- **Live link:** https://ek-phone-call.onrender.com
 - **Pitch deck:** [`deck/pitch-deck.pdf`](deck/pitch-deck.pdf)
 
 All records are fictional. The "government website" is a demo site that this app serves at `/demo/`.

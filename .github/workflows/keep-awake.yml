@@ -1,0 +1,10 @@
+# Visits the live demo every 10 minutes so the free Render server doesn't fall asleep.
+name: keep-awake
+on:
+  schedule: [{ cron: "*/10 * * * *" }]
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - run: curl -fsS -m 120 -o /dev/null https://ek-phone-call.onrender.com/ && echo awake
