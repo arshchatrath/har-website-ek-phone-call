@@ -73,18 +73,27 @@ flowchart LR
 
 If something goes wrong, the agent helps: it asks again in simpler words, asks only for the missing digits, offers the keypad, says "Ek pal rukiyega" when the website is slow, and ends the call politely.
 
-## Code map
+## What's where
 
-| File | What it does |
-|---|---|
-| `server.js` | Web server: pages, the demo call stream, the operator API, the optional phone line (Twilio) |
-| `engine.js` | The call conversation, step by step |
-| `nlu.js` | Understanding Hindi/Hinglish/Bhojpuri words and numbers, and reading the result from the page |
-| `agent-browser.js` | Runs the website steps in a browser (Playwright) |
-| `skills.json` | Saved steps for each website |
-| `public/` | The call page, the operator page and the demo website |
-| `test.js` | 59 end-to-end checks |
-| `deck/` | Pitch deck (PowerPoint and PDF) |
+```
+.
+├── server.js            Web server: pages, demo call stream, operator API, demo website, phone line (Twilio)
+├── engine.js            The call conversation, step by step
+├── nlu.js               Understands Hindi/Hinglish/Bhojpuri words and numbers; reads the result from the page
+├── agent-browser.js     Runs the website steps in a real browser (Playwright)
+├── skills.json          Saved steps for each website (made in /operator)
+├── test.js              59 end-to-end checks (npm test)
+├── public/              The pages you see
+│   ├── index.html         Demo call page (/)
+│   ├── operator.html      Skill builder (/operator)
+│   └── app.css            Shared styles
+├── deck/                Pitch deck
+│   ├── pitch-deck.pdf
+│   └── pitch-deck.pptx
+├── Dockerfile           Builds the app with Chromium included
+├── docker-compose.yml   One-command start on port 3000
+└── .env.example         Optional phone-line settings (app runs without it)
+```
 
 ## What it depends on
 
