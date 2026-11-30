@@ -86,7 +86,8 @@ function startWebCall(req, res) {
   webCalls.set(id, call);
   emit({ type: 'hello', id });
   call.start();
-  req.on('close', () => { call.end(P.bye); webCalls.delete(id); });
+  const beat = setInterval(() => !res.destroyed && res.write(':\n\n'), 2000);   // keeps proxies/tunnels from closing an idle stream
+  req.on('close', () => { clearInterval(beat); call.end(P.bye); webCalls.delete(id); });
 }
 
 // ---------- Phone: Twilio (only when configured) ----------
